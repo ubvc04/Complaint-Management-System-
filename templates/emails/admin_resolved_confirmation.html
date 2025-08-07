@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Complaint Resolved - {{ ticket_id }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #28a745; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; background: #f8fafc; }
+        .ticket-info { background: white; padding: 15px; margin: 15px 0; border-radius: 5px; border-left: 4px solid #28a745; }
+        .footer { text-align: center; padding: 20px; color: #6b7280; font-size: 12px; }
+        .success-badge { background: #28a745; color: white; padding: 4px 8px; border-radius: 3px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✅ Complaint Resolved</h1>
+            <p>Successfully marked as resolved</p>
+        </div>
+        
+        <div class="content">
+            <p>Dear Admin,</p>
+            
+            <p>You have successfully resolved a complaint. Here are the details:</p>
+            
+            <div class="ticket-info">
+                <h3>Resolution Details</h3>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                        <td style="padding: 8px 0; font-weight: bold;">Ticket ID:</td>
+                        <td style="padding: 8px 0;">{{ ticket_id }}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 0; font-weight: bold;">Title:</td>
+                        <td style="padding: 8px 0;">{{ title }}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 0; font-weight: bold;">Status:</td>
+                        <td style="padding: 8px 0;">
+                            <span class="success-badge">RESOLVED</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 0; font-weight: bold;">Resolved By:</td>
+                        <td style="padding: 8px 0;">{{ resolver.get_full_name|default:resolver.username }}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 0; font-weight: bold;">Resolution Time:</td>
+                        <td style="padding: 8px 0;">{{ timestamp|date:"F j, Y g:i A" }}</td>
+                    </tr>
+                    {% if resolution_time %}
+                    <tr>
+                        <td style="padding: 8px 0; font-weight: bold;">Time to Resolve:</td>
+                        <td style="padding: 8px 0;">{{ resolution_time }}</td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+            
+            <h3>What happened:</h3>
+            <ul>
+                <li>The complaint has been marked as resolved in the system</li>
+                <li>A notification email has been sent to the user</li>
+                <li>The ticket is now closed and archived</li>
+                <li>Resolution metrics have been updated</li>
+            </ul>
+            
+            <p><strong>Note:</strong> The user has been automatically notified of the resolution. No further action is required.</p>
+            
+            <p>Thank you for your excellent work!</p>
+            
+            <p>Best regards,<br>
+            Complaint Management System</p>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated message. Please do not reply to this email.</p>
+            <p>© 2024 Complaint Management System. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

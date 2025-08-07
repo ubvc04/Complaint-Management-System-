@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Delete Complaint{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="bot-card fade-in">
+            <div class="card-header">
+                <h3 class="text-center mb-0">
+                    <i class="fas fa-trash-alt me-2"></i>Delete Complaint
+                </h3>
+                <p class="text-center mb-0 mt-2 opacity-75">Are you sure you want to delete this complaint?</p>
+            </div>
+            <div class="card-body">
+                <!-- Complaint Details -->
+                <div class="mb-4">
+                    <h5><i class="fas fa-info-circle me-2"></i>Complaint Details</h5>
+                    <div class="p-3 bg-light rounded">
+                        <p><strong>Reference:</strong> {{ complaint.reference_number }}</p>
+                        <p><strong>Title:</strong> {{ complaint.title }}</p>
+                        <p><strong>Status:</strong> 
+                            <span class="badge bg-{% if complaint.status == 'resolved' %}success{% elif complaint.status == 'in_progress' %}primary{% else %}warning{% endif %}">
+                                {{ complaint.get_status_display }}
+                            </span>
+                        </p>
+                        <p><strong>Created:</strong> {{ complaint.created_at|date:"M j, Y H:i" }}</p>
+                    </div>
+                </div>
+
+                <!-- Warning Message -->
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Warning:</strong> This action cannot be undone. The complaint and all associated data will be permanently deleted.
+                </div>
+
+                <!-- Delete Restrictions -->
+                {% if complaint.status in 'resolved,in_progress' %}
+                <div class="alert alert-danger">
+                    <i class="fas fa-ban me-2"></i>
+                    <strong>Cannot Delete:</strong> This complaint cannot be deleted because it is {{ complaint.get_status_display|lower }}.
+                </div>
+                {% endif %}
+
+                <!-- Action Buttons -->
+                <div class="d-grid gap-2">
+                    {% if complaint.status not in 'resolved,in_progress' %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="fas fa-trash-alt me-2"></i>Delete Complaint
+                        </button>
+                    </form>
+                    {% endif %}
+                    <a href="{% url 'tickets:complaint_detail' complaint.id %}" class="btn btn-outline-bot">
+                        <i class="fas fa-arrow-left me-2"></i>Cancel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

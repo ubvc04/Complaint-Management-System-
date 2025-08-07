@@ -1,0 +1,852 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin - All Complaints{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0">
+                        <i class="fas fa-list me-2"></i>All Complaints
+                    </h1>
+                    <p class="text-muted mb-0">Admin view - Manage all user complaints</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'dashboard:admin_dashboard' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="filter-card">
+                <div class="filter-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-filter me-2"></i>Filter Complaints
+                    </h5>
+                </div>
+                <div class="filter-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-lg-4 col-md-6">
+                            <label class="form-label">Search</label>
+                            <input type="text" name="search" class="form-control" placeholder="Search complaints..." 
+                                   value="{{ request.GET.search }}">
+                        </div>
+                        <div class="col-lg-8 col-md-6">
+                            <label class="form-label">Filters</label>
+                            <div class="d-flex flex-wrap gap-3">
+                                <!-- Status Filter Buttons -->
+                                <div class="dropdown">
+                                                                         <button class="btn btn-outline-primary dropdown-toggle filter-btn" type="button" id="statusDropdown" aria-expanded="false">
+                                        <i class="fas fa-list me-2"></i>
+                                        {% if request.GET.status %}
+                                            {% for choice in status_choices %}
+                                                {% if choice.0 == request.GET.status %}{{ choice.1 }}{% endif %}
+                                            {% endfor %}
+                                        {% else %}
+                                            All Statuses
+                                        {% endif %}
+                                    </button>
+                                    <ul class="dropdown-menu filter-dropdown" aria-labelledby="statusDropdown">
+                                        <li><h6 class="dropdown-header">Select Status</h6></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item" href="?{% if request.GET.search %}search={{ request.GET.search }}&{% endif %}{% if request.GET.priority %}priority={{ request.GET.priority }}&{% endif %}{% if request.GET.category %}category={{ request.GET.category }}{% endif %}">
+                                            <i class="fas fa-check me-2"></i>All Statuses
+                                        </a></li>
+                                        {% for status_choice in status_choices %}
+                                        <li><a class="dropdown-item" href="?{% if request.GET.search %}search={{ request.GET.search }}&{% endif %}status={{ status_choice.0 }}{% if request.GET.priority %}&priority={{ request.GET.priority }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">
+                                            <i class="fas fa-circle me-2"></i>{{ status_choice.1 }}
+                                        </a></li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                
+                                <!-- Priority Filter Buttons -->
+                                <div class="dropdown">
+                                                                         <button class="btn btn-outline-warning dropdown-toggle filter-btn" type="button" id="priorityDropdown" aria-expanded="false">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>
+                                        {% if request.GET.priority %}
+                                            {% for choice in priority_choices %}
+                                                {% if choice.0 == request.GET.priority %}{{ choice.1 }}{% endif %}
+                                            {% endfor %}
+                                        {% else %}
+                                            All Priorities
+                                        {% endif %}
+                                    </button>
+                                    <ul class="dropdown-menu filter-dropdown" aria-labelledby="priorityDropdown">
+                                        <li><h6 class="dropdown-header">Select Priority</h6></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item" href="?{% if request.GET.search %}search={{ request.GET.search }}&{% endif %}{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}{% if request.GET.category %}category={{ request.GET.category }}{% endif %}">
+                                            <i class="fas fa-check me-2"></i>All Priorities
+                                        </a></li>
+                                        {% for priority_choice in priority_choices %}
+                                        <li><a class="dropdown-item" href="?{% if request.GET.search %}search={{ request.GET.search }}&{% endif %}{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}priority={{ priority_choice.0 }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">
+                                            <i class="fas fa-circle me-2"></i>{{ priority_choice.1 }}
+                                        </a></li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                
+                                <!-- Category Filter Buttons -->
+                                <div class="dropdown">
+                                                                         <button class="btn btn-outline-info dropdown-toggle filter-btn" type="button" id="categoryDropdown" aria-expanded="false">
+                                        <i class="fas fa-tags me-2"></i>
+                                        {% if request.GET.category %}
+                                            {% for choice in category_choices %}
+                                                {% if choice.0 == request.GET.category %}{{ choice.1 }}{% endif %}
+                                            {% endfor %}
+                                        {% else %}
+                                            All Categories
+                                        {% endif %}
+                                    </button>
+                                    <ul class="dropdown-menu filter-dropdown" aria-labelledby="categoryDropdown">
+                                        <li><h6 class="dropdown-header">Select Category</h6></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item" href="?{% if request.GET.search %}search={{ request.GET.search }}&{% endif %}{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}{% if request.GET.priority %}priority={{ request.GET.priority }}{% endif %}">
+                                            <i class="fas fa-check me-2"></i>All Categories
+                                        </a></li>
+                                        {% for category_choice in category_choices %}
+                                        <li><a class="dropdown-item" href="?{% if request.GET.search %}search={{ request.GET.search }}&{% endif %}{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}{% if request.GET.priority %}priority={{ request.GET.priority }}&{% endif %}category={{ category_choice.0 }}">{{ category_choice.1 }}</a></li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                
+                                <!-- Clear Button -->
+                                <a href="{% url 'tickets:admin_complaint_list' %}" class="btn btn-outline-danger">
+                                    <i class="fas fa-times me-2"></i>Clear All
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Complaints Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-table me-2"></i>Complaints ({{ complaints.count }})
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if complaints %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-header">
+                                <tr>
+                                    <th class="col-reference">Reference</th>
+                                    <th class="col-user">User</th>
+                                    <th class="col-title">Title</th>
+                                    <th class="col-category">Category</th>
+                                    <th class="col-priority">Priority</th>
+                                    <th class="col-status">Status</th>
+                                    <th class="col-ai">AI Info</th>
+                                    <th class="col-created">Created</th>
+                                    <th class="col-sla">SLA</th>
+                                    <th class="col-actions">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for complaint in complaints %}
+                                <tr>
+                                    <td class="col-reference">
+                                        <strong class="text-primary">{{ complaint.reference_number }}</strong>
+                                    </td>
+                                    <td class="col-user">
+                                        <div class="user-info">
+                                            <div class="user-name">{{ complaint.user.get_display_name }}</div>
+                                            <div class="user-email">{{ complaint.user.email }}</div>
+                                        </div>
+                                    </td>
+                                    <td class="col-title">
+                                        <div class="complaint-title" title="{{ complaint.title }}">
+                                            {{ complaint.title }}
+                                        </div>
+                                    </td>
+                                    <td class="col-category">
+                                        <span class="badge badge-{{ complaint.category }}">
+                                            {{ complaint.get_category_display }}
+                                        </span>
+                                    </td>
+                                    <td class="col-priority">
+                                        <span class="badge badge-{{ complaint.priority }}">
+                                            {{ complaint.get_priority_display }}
+                                        </span>
+                                    </td>
+                                    <td class="col-status">
+                                        <span class="badge badge-{{ complaint.status }}">
+                                            {{ complaint.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td class="col-ai">
+                                        {% if complaint.escalated_to_admin %}
+                                            <div class="ai-info">
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="fas fa-robot me-1"></i>Escalated
+                                                </span>
+                                                <div class="ai-details">
+                                                    {% if complaint.bot_confidence %}
+                                                        Confidence: {{ complaint.bot_confidence|floatformat:1 }}%
+                                                    {% else %}
+                                                        AI processed
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        {% elif complaint.resolved_by_bot %}
+                                            <div class="ai-info">
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-robot me-1"></i>Bot Resolved
+                                                </span>
+                                                <div class="ai-details">
+                                                    User satisfied
+                                                </div>
+                                            </div>
+                                        {% elif complaint.ai_processed_at %}
+                                            <div class="ai-info">
+                                                <span class="badge bg-info">
+                                                    <i class="fas fa-robot me-1"></i>AI Processed
+                                                </span>
+                                                <div class="ai-details">
+                                                    {% if complaint.bot_confidence %}
+                                                        Confidence: {{ complaint.bot_confidence|floatformat:1 }}%
+                                                    {% elif complaint.ai_confidence %}
+                                                        Confidence: {{ complaint.ai_confidence|floatformat:1 }}%
+                                                    {% else %}
+                                                        Processed
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="col-created">
+                                        <div class="date-info">
+                                            <div class="date">{{ complaint.created_at|date:"M j, Y" }}</div>
+                                            <div class="time">{{ complaint.created_at|time:"H:i" }}</div>
+                                        </div>
+                                    </td>
+                                    <td class="col-sla">
+                                        {% if complaint.sla_breached %}
+                                        <span class="badge bg-danger">Breached</span>
+                                        {% elif complaint.status == 'resolved' %}
+                                        <span class="badge bg-success">Resolved</span>
+                                        {% else %}
+                                        <span class="badge bg-info">{{ complaint.get_sla_status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="col-actions">
+                                        <div class="action-buttons">
+                                            <a href="{% url 'tickets:admin_complaint_detail' complaint.id %}" 
+                                               class="btn btn-sm btn-outline-primary" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            {% if complaint.status != 'resolved' %}
+                                            <a href="{% url 'tickets:admin_complaint_detail' complaint.id %}#respond" 
+                                               class="btn btn-sm btn-outline-success" title="Respond">
+                                                <i class="fas fa-reply"></i>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No complaints found</h5>
+                        <p class="text-muted">Try adjusting your filters or search terms.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Admin Complaints List Styles */
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    border-radius: 12px 12px 0 0 !important;
+    padding: 1rem 1.5rem;
+}
+
+.table {
+    margin-bottom: 0;
+    font-size: 0.9rem;
+}
+
+.table-header {
+    background: var(--bg-secondary);
+    border-bottom: 2px solid var(--border-color);
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    padding: 1rem 0.75rem;
+    vertical-align: middle;
+    color: var(--text-muted);
+}
+
+.table td {
+    padding: 1rem 0.75rem;
+    vertical-align: middle;
+    border-top: 1px solid var(--border-color);
+}
+
+/* Column specific styles */
+.col-reference {
+    width: 140px;
+    min-width: 140px;
+}
+
+.col-user {
+    width: 200px;
+    min-width: 200px;
+}
+
+.col-title {
+    min-width: 180px;
+    max-width: 250px;
+}
+
+.col-category,
+.col-priority,
+.col-status {
+    width: 100px;
+    min-width: 100px;
+}
+
+.col-ai {
+    width: 120px;
+    min-width: 120px;
+}
+
+.col-created {
+    width: 100px;
+    min-width: 100px;
+}
+
+.col-sla {
+    width: 80px;
+    min-width: 80px;
+}
+
+.col-actions {
+    width: 100px;
+    min-width: 100px;
+}
+
+/* User info styling */
+.user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.user-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
+.user-email {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    word-break: break-all;
+}
+
+/* Complaint title styling */
+.complaint-title {
+    font-weight: 500;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+}
+
+/* Date info styling */
+.date-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.date {
+    font-weight: 500;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+}
+
+.time {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+/* AI info styling */
+.ai-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.ai-details {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    line-height: 1.2;
+}
+
+/* Action buttons styling */
+.action-buttons {
+    display: flex;
+    gap: 0.25rem;
+    justify-content: center;
+}
+
+.action-buttons .btn {
+    padding: 0.375rem 0.5rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+}
+
+/* Badge styling */
+.badge {
+    font-weight: 600;
+    padding: 0.375rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-block;
+    text-align: center;
+    min-width: 60px;
+}
+
+/* Enhanced Filter Card Styles */
+.filter-card {
+    background: var(--bg-card);
+    border: 2px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+
+.filter-header {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-color-dark));
+    color: white;
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.filter-header h5 {
+    margin: 0;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.filter-body {
+    padding: 2rem;
+    background: var(--bg-card);
+}
+
+.form-label {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Enhanced Filter Button Styles */
+.filter-btn {
+    min-width: 160px;
+    text-align: left;
+    position: relative;
+    padding: 0.75rem 1rem;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.filter-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.filter-btn::after {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.8rem;
+}
+
+/* Enhanced Dropdown Menu Styles */
+.filter-dropdown {
+    min-width: 200px;
+    max-height: 400px;
+    overflow-y: auto;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    padding: 0.5rem 0;
+    margin-top: 0.5rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    position: absolute;
+    z-index: 9999 !important;
+    transform: none !important;
+    display: none;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.filter-dropdown.show {
+    display: block !important;
+}
+
+/* Ensure dropdowns are not clipped by parent containers */
+.dropdown {
+    position: relative;
+}
+
+.dropdown-menu {
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    right: auto !important;
+    transform: none !important;
+    z-index: 9999 !important;
+    max-height: 300px !important;
+    overflow-y: auto !important;
+}
+
+/* Ensure parent containers don't clip dropdowns */
+.filter-card,
+.filter-body,
+.d-flex.flex-wrap {
+    overflow: visible !important;
+    position: relative !important;
+}
+
+/* Force dropdown to show above if there's not enough space below */
+.dropdown-menu.dropup {
+    top: auto !important;
+    bottom: 100% !important;
+    margin-top: 0 !important;
+    margin-bottom: 0.5rem !important;
+}
+
+.dropdown-header {
+    font-weight: 700;
+    color: var(--primary-color);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0.75rem 1.5rem 0.5rem;
+    margin: 0;
+}
+
+.dropdown-divider {
+    margin: 0.5rem 0;
+    border-color: var(--border-color);
+}
+
+.dropdown-item {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    transition: all 0.2s ease;
+    border: none;
+    background: transparent;
+}
+
+.dropdown-item:hover {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-color-dark));
+    color: white;
+    transform: translateX(5px);
+}
+
+.dropdown-item:active {
+    background: var(--primary-color-dark);
+    color: white;
+}
+
+.dropdown-item i {
+    width: 16px;
+    text-align: center;
+    margin-right: 0.5rem;
+}
+
+/* Scrollbar styling for dropdowns */
+.filter-dropdown::-webkit-scrollbar {
+    width: 6px;
+}
+
+.filter-dropdown::-webkit-scrollbar-track {
+    background: var(--bg-secondary);
+    border-radius: 3px;
+}
+
+.filter-dropdown::-webkit-scrollbar-thumb {
+    background: var(--primary-color);
+    border-radius: 3px;
+}
+
+.filter-dropdown::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-color-dark);
+}
+
+/* Filter section spacing */
+.filter-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+/* Responsive table */
+@media (max-width: 1200px) {
+    .table-responsive {
+        overflow-x: auto;
+    }
+    
+    .col-title {
+        min-width: 150px;
+        max-width: 200px;
+    }
+    
+    .col-user {
+        width: 180px;
+        min-width: 180px;
+    }
+}
+
+@media (max-width: 992px) {
+    .col-ai,
+    .col-sla {
+        display: none;
+    }
+    
+    .col-title {
+        min-width: 120px;
+        max-width: 150px;
+    }
+    
+    .col-user {
+        width: 150px;
+        min-width: 150px;
+    }
+}
+
+@media (max-width: 768px) {
+    .table-responsive {
+        font-size: 0.8rem;
+    }
+    
+    .col-category,
+    .col-priority {
+        display: none;
+    }
+    
+    .col-title {
+        min-width: 100px;
+        max-width: 120px;
+    }
+    
+    .col-user {
+        width: 120px;
+        min-width: 120px;
+    }
+    
+    .col-reference {
+        width: 100px;
+        min-width: 100px;
+    }
+    
+    .table th,
+    .table td {
+        padding: 0.75rem 0.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .col-created {
+        display: none;
+    }
+    
+    .col-title {
+        min-width: 80px;
+        max-width: 100px;
+    }
+    
+    .col-user {
+        width: 100px;
+        min-width: 100px;
+    }
+    
+    .table th,
+    .table td {
+        padding: 0.5rem 0.25rem;
+    }
+    
+    .badge {
+        font-size: 0.65rem;
+        padding: 0.25rem 0.5rem;
+    }
+    
+    /* Mobile filter adjustments */
+    .filter-btn {
+        min-width: 140px;
+        font-size: 0.85rem;
+        padding: 0.6rem 0.8rem;
+    }
+    
+    .d-flex.flex-wrap {
+        gap: 0.75rem !important;
+    }
+    
+    .filter-dropdown {
+        min-width: 180px;
+        max-height: 300px;
+    }
+    
+    .filter-body {
+        padding: 1.5rem;
+    }
+    
+    .filter-header {
+        padding: 1rem 1.5rem;
+    }
+    
+    .filter-header h5 {
+        font-size: 1rem;
+    }
+}
+
+/* JavaScript to ensure dropdowns are properly positioned */
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Manual dropdown management
+    const dropdowns = document.querySelectorAll('.dropdown');
+    
+    dropdowns.forEach(function(dropdown) {
+        const button = dropdown.querySelector('.dropdown-toggle');
+        const menu = dropdown.querySelector('.dropdown-menu');
+        
+        // Toggle dropdown on button click
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            // Close all other dropdowns first
+            dropdowns.forEach(function(otherDropdown) {
+                if (otherDropdown !== dropdown) {
+                    const otherMenu = otherDropdown.querySelector('.dropdown-menu');
+                    otherMenu.classList.remove('show');
+                    const otherButton = otherDropdown.querySelector('.dropdown-toggle');
+                    otherButton.setAttribute('aria-expanded', 'false');
+                }
+            });
+            
+            // Toggle current dropdown
+            const isOpen = menu.classList.contains('show');
+            if (isOpen) {
+                menu.classList.remove('show');
+                button.setAttribute('aria-expanded', 'false');
+            } else {
+                menu.classList.add('show');
+                button.setAttribute('aria-expanded', 'true');
+                
+                // Check positioning
+                setTimeout(function() {
+                    const buttonRect = button.getBoundingClientRect();
+                    const menuHeight = menu.scrollHeight;
+                    const windowHeight = window.innerHeight;
+                    const spaceBelow = windowHeight - buttonRect.bottom;
+                    
+                    if (spaceBelow < menuHeight && buttonRect.top > menuHeight) {
+                        menu.classList.add('dropup');
+                    } else {
+                        menu.classList.remove('dropup');
+                    }
+                }, 10);
+            }
+        });
+        
+        // Close dropdown when an option is clicked
+        const dropdownItems = menu.querySelectorAll('.dropdown-item');
+        dropdownItems.forEach(function(item) {
+            item.addEventListener('click', function(e) {
+                // Close the dropdown immediately
+                menu.classList.remove('show');
+                button.setAttribute('aria-expanded', 'false');
+                menu.classList.remove('dropup');
+            });
+        });
+    });
+    
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.dropdown')) {
+            dropdowns.forEach(function(dropdown) {
+                const menu = dropdown.querySelector('.dropdown-menu');
+                const button = dropdown.querySelector('.dropdown-toggle');
+                menu.classList.remove('show');
+                button.setAttribute('aria-expanded', 'false');
+                menu.classList.remove('dropup');
+            });
+        }
+    });
+    
+    // Close dropdowns when pressing Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            dropdowns.forEach(function(dropdown) {
+                const menu = dropdown.querySelector('.dropdown-menu');
+                const button = dropdown.querySelector('.dropdown-toggle');
+                menu.classList.remove('show');
+                button.setAttribute('aria-expanded', 'false');
+                menu.classList.remove('dropup');
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

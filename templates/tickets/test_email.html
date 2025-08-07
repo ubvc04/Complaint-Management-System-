@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Test Email Configuration{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-envelope me-2"></i>
+                        Test Email Configuration
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-info-circle me-2"></i>SMTP Configuration Test</h5>
+                        <p class="mb-0">
+                            This page allows you to test the Gmail SMTP configuration. 
+                            Enter an email address below to send a test email and verify that the email backend is working correctly.
+                        </p>
+                    </div>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" class="mt-4">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="email" class="form-label">
+                                <i class="fas fa-envelope me-2"></i>Recipient Email Address
+                            </label>
+                            <input type="email" 
+                                   class="form-control" 
+                                   id="email" 
+                                   name="email" 
+                                   value="admin@example.com"
+                                   placeholder="Enter email address to send test email"
+                                   required>
+                            <div class="form-text">
+                                Enter the email address where you want to receive the test email.
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-2"></i>
+                                Send Test Email
+                            </button>
+                        </div>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <i class="fas fa-cog me-2"></i>Current SMTP Settings
+                                    </h6>
+                                    <ul class="list-unstyled mb-0">
+                                        <li><strong>Host:</strong> smtp.gmail.com</li>
+                                        <li><strong>Port:</strong> 587</li>
+                                        <li><strong>TLS:</strong> Enabled</li>
+                                        <li><strong>From Email:</strong> {{ request.user.email|default:"Not configured" }}</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <i class="fas fa-info-circle me-2"></i>Test Instructions
+                                    </h6>
+                                    <ol class="mb-0">
+                                        <li>Enter your email address</li>
+                                        <li>Click "Send Test Email"</li>
+                                        <li>Check your inbox (and spam folder)</li>
+                                        <li>Verify the email was received</li>
+                                    </ol>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <a href="{% url 'tickets:complaint_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Back to Complaints
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

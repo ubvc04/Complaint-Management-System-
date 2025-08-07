@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Issue Resolved by AI Assistant - {{ ticket_id }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #6366f1; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; background: #f8fafc; }
+        .ticket-info { background: white; padding: 15px; margin: 15px 0; border-radius: 5px; border-left: 4px solid #6366f1; }
+        .ai-response { background: #f0f9ff; border: 1px solid #0ea5e9; padding: 15px; margin: 15px 0; border-radius: 5px; }
+        .footer { text-align: center; padding: 20px; color: #6b7280; font-size: 12px; }
+        .success-badge { background: #10b981; color: white; padding: 4px 8px; border-radius: 3px; font-size: 12px; }
+        .ai-badge { background: #6366f1; color: white; padding: 4px 8px; border-radius: 3px; font-size: 12px; }
+        .action-btn { display: inline-block; padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 5px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Issue Resolved by AI Assistant</h1>
+            <p>Your issue has been resolved successfully by our AI Assistant Gemini</p>
+        </div>
+        
+        <div class="content">
+            <p>Dear {{ complaint.user.get_full_name|default:complaint.user.username }},</p>
+            
+            <p>Great news! Your issue has been successfully resolved by our AI Assistant Gemini. We're pleased to inform you that your complaint has been handled automatically with high confidence.</p>
+            
+            <div class="ticket-info">
+                <h3>Resolution Details</h3>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                        <td style="padding: 8px 0; font-weight: bold;">Ticket ID:</td>
+                        <td style="padding: 8px 0;">{{ ticket_id }}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 0; font-weight: bold;">Title:</td>
+                        <td style="padding: 8px 0;">{{ title }}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 0; font-weight: bold;">Status:</td>
+                        <td style="padding: 8px 0;">
+                            <span class="success-badge">RESOLVED BY BOT</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 0; font-weight: bold;">Resolved By:</td>
+                        <td style="padding: 8px 0;">
+                            <span class="ai-badge">🤖 Gemini AI Assistant</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 0; font-weight: bold;">Resolution Time:</td>
+                        <td style="padding: 8px 0;">{{ timestamp|date:"F j, Y g:i A" }}</td>
+                    </tr>
+                    {% if resolution_time %}
+                    <tr>
+                        <td style="padding: 8px 0; font-weight: bold;">Time to Resolve:</td>
+                        <td style="padding: 8px 0;">{{ resolution_time }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if ai_confidence %}
+                    <tr>
+                        <td style="padding: 8px 0; font-weight: bold;">AI Confidence:</td>
+                        <td style="padding: 8px 0;">{{ ai_confidence }}%</td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+            
+            {% if ai_response %}
+            <div class="ai-response">
+                <h4>🤖 AI Assistant Response:</h4>
+                <p>{{ ai_response|linebreaks }}</p>
+            </div>
+            {% endif %}
+            
+            <h3>What this means:</h3>
+            <ul>
+                <li>Your issue has been automatically analyzed and resolved by our AI</li>
+                <li>The complaint is now closed in our system</li>
+                <li>You can view the complete AI response and resolution details</li>
+                <li>If you need further assistance, please create a new complaint</li>
+            </ul>
+            
+            <div style="text-align: center; margin: 20px 0;">
+                <a href="{{ request.build_absolute_uri }}/tickets/complaints/{{ complaint.id }}/" class="action-btn">
+                    View AI Resolution Details
+                </a>
+            </div>
+            
+            <h3>About Our AI Assistant</h3>
+            <p>Our Gemini AI Assistant is designed to provide quick and accurate solutions to common issues. It continuously learns and improves to serve you better.</p>
+            
+            <h3>Feedback</h3>
+            <p>We value your feedback! If you have a moment, please let us know how our AI Assistant performed by rating your experience.</p>
+            
+            <p><strong>Note:</strong> This ticket is now closed. If you need further assistance, please submit a new complaint.</p>
+            
+            <p>Thank you for choosing our service!</p>
+            
+            <p>Best regards,<br>
+            🤖 Gemini AI Assistant<br>
+            Complaint Management System</p>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated message. Please do not reply to this email.</p>
+            <p>© 2024 Complaint Management System. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

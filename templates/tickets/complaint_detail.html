@@ -1,0 +1,368 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Complaint Detail{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="bot-card fade-in">
+            <div class="card-header">
+                <h3 class="text-center mb-0">
+                    <i class="fas fa-file-alt me-2"></i>Complaint Details
+                </h3>
+                <p class="text-center mb-0 mt-2 opacity-75">Reference: {{ complaint.reference_number }}</p>
+            </div>
+            <div class="card-body">
+                <!-- CSRF Token for AJAX requests -->
+                {% csrf_token %}
+                
+                <!-- Complaint Information -->
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <h4>{{ complaint.title }}</h4>
+                        <p class="text-muted mb-3">
+                            <i class="fas fa-calendar me-1"></i>{{ complaint.created_at|date:"F j, Y H:i" }}
+                        </p>
+                        <div class="complaint-message p-3 bg-light rounded">
+                            {{ complaint.message|linebreaks }}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="complaint-meta">
+                            <div class="mb-3">
+                                <strong>Status:</strong>
+                                <span class="badge bg-{% if complaint.status == 'resolved' %}success{% elif complaint.status == 'in_progress' %}primary{% else %}warning{% endif %} ms-2">
+                                    {{ complaint.get_status_display }}
+                                </span>
+                            </div>
+                            <div class="mb-3">
+                                <strong>Category:</strong>
+                                <span class="badge bg-info ms-2">{{ complaint.get_category_display }}</span>
+                            </div>
+                            <div class="mb-3">
+                                <strong>Priority:</strong>
+                                <span class="badge bg-{% if complaint.priority == 'urgent' %}danger{% elif complaint.priority == 'high' %}warning{% elif complaint.priority == 'medium' %}info{% else %}secondary{% endif %} ms-2">
+                                    {{ complaint.get_priority_display }}
+                                </span>
+                            </div>
+                            {% if complaint.attachments %}
+                            <div class="mb-3">
+                                <strong>Attachments:</strong>
+                                <a href="{{ complaint.attachments.url }}" class="btn btn-sm btn-outline-primary ms-2" target="_blank">
+                                    <i class="fas fa-download me-1"></i>Download
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mt-4">
+                            <a href="{% url 'tickets:complaint_list' %}" class="btn btn-outline-bot w-100 mb-2">
+                                <i class="fas fa-arrow-left me-2"></i>Back to My Complaints
+                            </a>
+                            {% if complaint.status not in 'resolved,in_progress' %}
+                            <a href="{% url 'tickets:complaint_delete' complaint.id %}" class="btn btn-outline-danger w-100">
+                                <i class="fas fa-trash-alt me-2"></i>Delete Complaint
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Response -->
+                {% if complaint.ai_response and complaint.status == 'ai_processing' %}
+                <hr>
+                <h5><i class="fas fa-robot me-2"></i>AI Assistant Response</h5>
+                <div class="ai-response-card mb-4">
+                    <div class="card border-success">
+                        <div class="card-header bg-success text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span>
+                                    <i class="fas fa-robot me-1"></i>
+                                    Gemini AI Assistant
+                                </span>
+                                <small>
+                                    <i class="fas fa-chart-line me-1"></i>
+                                    Confidence: {{ complaint.bot_confidence|floatformat:1|default:complaint.ai_confidence|floatformat:1 }}%
+                                </small>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            {{ complaint.ai_response|linebreaks }}
+                        </div>
+                        <div class="card-footer bg-light">
+                            <div class="text-center">
+                                <p class="mb-3"><strong>Are you satisfied with this solution?</strong></p>
+                                <p class="text-muted small mb-3">If yes, your issue will be marked as resolved. If not, it will be forwarded to our support team for further assistance.</p>
+                                <div class="btn-group" role="group">
+                                    <button type="button" class="btn btn-success me-2" onclick="submitFeedback({{ complaint.id }}, true)">
+                                        <i class="fas fa-thumbs-up me-1"></i>Yes, I'm satisfied
+                                    </button>
+                                    <button type="button" class="btn btn-warning" onclick="submitFeedback({{ complaint.id }}, false)">
+                                        <i class="fas fa-thumbs-down me-1"></i>No, I need more help
+                                    </button>
+                                </div>
+                                <!-- Debug button -->
+                                <div class="mt-3">
+                                    <button type="button" class="btn btn-outline-info btn-sm" onclick="testEndpoint({{ complaint.id }})">
+                                        <i class="fas fa-bug me-1"></i>Debug Endpoint
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- AI Resolved Status -->
+                {% if complaint.status == 'resolved_by_bot' %}
+                <hr>
+                <div class="alert alert-success">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-check-circle fa-2x me-3"></i>
+                        <div>
+                            <h5 class="mb-1">Issue Resolved by Gemini AI</h5>
+                            <p class="mb-0">Your issue has been successfully resolved by our AI assistant. Thank you for your feedback!</p>
+                            {% if complaint.resolved_at %}
+                            <small class="text-muted">Resolved on {{ complaint.resolved_at|date:"F j, Y H:i" }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Pending Admin Status -->
+                {% if complaint.status == 'pending_admin' and complaint.escalated_to_admin %}
+                <hr>
+                <div class="alert alert-info">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-user-shield fa-2x me-3"></i>
+                        <div>
+                            <h5 class="mb-1">Forwarded to Support Team</h5>
+                            <p class="mb-0">Your complaint has been forwarded to our support team for expert review. You will receive an update shortly.</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Admin Responses -->
+                {% if responses %}
+                <hr>
+                <h5><i class="fas fa-reply me-2"></i>Admin Responses</h5>
+                <div class="responses-container">
+                    {% for response in responses %}
+                    <div class="response-card mb-3">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>
+                                        <i class="fas fa-user-shield me-1"></i>
+                                        {{ response.admin.get_full_name|default:response.admin.username }}
+                                    </span>
+                                    <small>{{ response.created_at|date:"M j, Y H:i" }}</small>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                {{ response.message|linebreaks }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% elif complaint.status not in 'ai_processing,ai_resolved' %}
+                <hr>
+                <div class="text-center text-muted">
+                    <i class="fas fa-comments fa-2x mb-2"></i>
+                    <p>No responses yet. Our team will review your complaint and respond shortly.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.complaint-message {
+    border-left: 4px solid var(--primary-color);
+}
+
+.response-card .card {
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+}
+
+.response-card .card-header {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+}
+
+.ai-response-card .card {
+    border: 2px solid var(--success-color);
+    box-shadow: var(--shadow-sm);
+}
+
+.ai-response-card .card-header {
+    background: linear-gradient(135deg, var(--success-color), #28a745);
+}
+</style>
+
+<script>
+// Global variables
+let isSubmitting = false;
+
+function showAlert(type, message) {
+    // Remove existing alerts
+    const existingAlerts = document.querySelectorAll('.alert');
+    existingAlerts.forEach(alert => alert.remove());
+    
+    // Create new alert
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    // Insert at the top of the card body
+    const cardBody = document.querySelector('.card-body');
+    cardBody.insertBefore(alertDiv, cardBody.firstChild);
+}
+
+function submitFeedback(complaintId, satisfied) {
+    console.log('submitFeedback called with:', complaintId, satisfied);
+    
+    // Prevent double submission
+    if (isSubmitting) {
+        console.log('Already submitting, ignoring click');
+        return;
+    }
+    
+    isSubmitting = true;
+    
+    // Get CSRF token
+    const csrfTokenElement = document.querySelector('[name=csrfmiddlewaretoken]');
+    if (!csrfTokenElement) {
+        console.error('CSRF token not found!');
+        showAlert('danger', 'Error: CSRF token not found. Please refresh the page and try again.');
+        isSubmitting = false;
+        return;
+    }
+    
+    const csrfToken = csrfTokenElement.value;
+    console.log('CSRF Token:', csrfToken);
+    
+    // Disable buttons to prevent double submission
+    const buttons = document.querySelectorAll('.btn-group button');
+    buttons.forEach(btn => btn.disabled = true);
+    
+    // Show loading state
+    const loadingText = satisfied ? 'Processing...' : 'Forwarding to support...';
+    buttons.forEach(btn => {
+        btn.innerHTML = `<i class="fas fa-spinner fa-spin me-1"></i>${loadingText}`;
+    });
+    
+    // Prepare request data
+    const requestData = {
+        satisfied: satisfied
+    };
+    
+    console.log('Request data:', requestData);
+    console.log('Request URL:', `/tickets/complaints/${complaintId}/ai-feedback/`);
+    
+    // Make the AJAX request
+    fetch(`/tickets/complaints/${complaintId}/ai-feedback/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken,
+            'Accept': 'application/json'
+        },
+        body: JSON.stringify(requestData)
+    })
+    .then(response => {
+        console.log('Response status:', response.status);
+        console.log('Response headers:', response.headers);
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        return response.json();
+    })
+    .then(data => {
+        console.log('Response data:', data);
+        
+        if (data.success) {
+            // Show success message
+            showAlert('success', data.message);
+            
+            // Reload page after a short delay to show updated status
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        } else {
+            // Show error message
+            showAlert('danger', `Error: ${data.error || 'Unknown error occurred'}`);
+            
+            // Re-enable buttons
+            resetButtons();
+        }
+    })
+    .catch(error => {
+        console.error('Fetch error:', error);
+        
+        // Show detailed error message
+        showAlert('danger', `Network error: ${error.message}. Please check your connection and try again.`);
+        
+        // Re-enable buttons
+        resetButtons();
+    })
+    .finally(() => {
+        isSubmitting = false;
+    });
+}
+
+function resetButtons() {
+    const buttons = document.querySelectorAll('.btn-group button');
+    buttons.forEach(btn => btn.disabled = false);
+    buttons[0].innerHTML = '<i class="fas fa-thumbs-up me-1"></i>Yes, I\'m satisfied';
+    buttons[1].innerHTML = '<i class="fas fa-thumbs-down me-1"></i>No, I need more help';
+}
+
+function testEndpoint(complaintId) {
+    console.log('Testing endpoint for complaint:', complaintId);
+    
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    
+    fetch(`/tickets/complaints/${complaintId}/ai-feedback/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken,
+            'Accept': 'application/json'
+        },
+        body: JSON.stringify({satisfied: true})
+    })
+    .then(response => {
+        console.log('Test response status:', response.status);
+        return response.text();
+    })
+    .then(text => {
+        console.log('Test response text:', text);
+        showAlert('info', 'Debug test completed. Check console for details.');
+    })
+    .catch(error => {
+        console.error('Test error:', error);
+        showAlert('danger', `Debug test failed: ${error.message}`);
+    });
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Complaint detail page loaded');
+    console.log('Complaint ID:', {{ complaint.id }});
+    console.log('Complaint status:', '{{ complaint.status }}');
+    console.log('AI response present:', {{ complaint.ai_response|yesno:"true,false" }});
+});
+</script>
+{% endblock %}

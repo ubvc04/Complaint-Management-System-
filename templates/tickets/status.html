@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block title %}Check Complaint Status - Complaint Management System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card bot-card">
+                <div class="card-header">
+                    <h3 class="text-light mb-0">
+                        <i class="fas fa-search me-2"></i>Check Complaint Status
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <p class="text-secondary mb-4">
+                        Enter your complaint reference number to check its current status and updates.
+                    </p>
+                    
+                    <form method="get" class="mb-4">
+                        <div class="form-group">
+                            <label for="reference_number" class="form-label">Reference Number</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="reference_number" 
+                                   name="reference_number" 
+                                   placeholder="e.g., COMP-20250806-1234"
+                                   value="{{ reference_number|default:'' }}"
+                                   required>
+                            <div class="form-text">Enter the reference number provided when you submitted your complaint.</div>
+                        </div>
+                        <button type="submit" class="btn btn-bot">
+                            <i class="fas fa-search me-2"></i>Check Status
+                        </button>
+                    </form>
+
+                    {% if complaint %}
+                        <!-- Complaint Found -->
+                        <div class="alert alert-success">
+                            <h5 class="alert-heading">
+                                <i class="fas fa-check-circle me-2"></i>Complaint Found!
+                            </h5>
+                            <p class="mb-0">Here are the details for your complaint.</p>
+                        </div>
+
+                        <div class="complaint-details">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="detail-item">
+                                        <strong class="text-primary">Reference:</strong>
+                                        <span class="badge bg-secondary">{{ complaint.reference_number }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <strong class="text-primary">Title:</strong>
+                                        <span class="text-secondary">{{ complaint.title }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <strong class="text-primary">Category:</strong>
+                                        <span class="badge bg-info">{{ complaint.get_category_display }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <strong class="text-primary">Priority:</strong>
+                                        <span class="badge bg-{% if complaint.priority == 'urgent' %}danger{% elif complaint.priority == 'high' %}warning{% elif complaint.priority == 'medium' %}info{% else %}secondary{% endif %}">
+                                            {{ complaint.get_priority_display }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="detail-item">
+                                        <strong class="text-primary">Status:</strong>
+                                        <span class="badge bg-{% if complaint.status == 'resolved' %}success{% elif complaint.status == 'in_progress' %}primary{% else %}warning{% endif %}">
+                                            {{ complaint.get_status_display }}
+                                        </span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <strong class="text-primary">Created:</strong>
+                                        <span class="text-secondary">{{ complaint.created_at|date:"F j, Y" }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <strong class="text-primary">Last Updated:</strong>
+                                        <span class="text-secondary">{{ complaint.updated_at|date:"F j, Y" }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <strong class="text-primary">Description:</strong>
+                                        <p class="text-secondary mt-2">{{ complaint.message|linebreaks }}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {% if complaint.ticket %}
+                                <div class="mt-4">
+                                    <h5 class="text-primary">
+                                        <i class="fas fa-ticket-alt me-2"></i>Ticket Information
+                                    </h5>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="detail-item">
+                                                <strong class="text-primary">Assigned Agent:</strong>
+                                                <span class="text-secondary">
+                                                    {% if complaint.ticket.assigned_agent %}
+                                                        {{ complaint.ticket.assigned_agent.get_full_name|default:complaint.ticket.assigned_agent.username }}
+                                                    {% else %}
+                                                        <span class="text-muted">Not assigned yet</span>
+                                                    {% endif %}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="detail-item">
+                                                <strong class="text-primary">Ticket ID:</strong>
+                                                <span class="text-secondary">{{ complaint.ticket.id }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            {% if responses %}
+                                <div class="mt-4">
+                                    <h5 class="text-primary">
+                                        <i class="fas fa-comments me-2"></i>Updates & Responses
+                                    </h5>
+                                    <div class="responses-container">
+                                        {% for response in responses %}
+                                            <div class="response-item">
+                                                <div class="response-header">
+                                                    <strong class="text-primary">{{ response.admin.get_full_name|default:response.admin.username }}</strong>
+                                                    <small class="text-muted">{{ response.created_at|date:"F j, Y g:i A" }}</small>
+                                                </div>
+                                                <div class="response-content">
+                                                    {{ response.message|linebreaks }}
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                    {% elif reference_number and not complaint %}
+                        <!-- Complaint Not Found -->
+                        <div class="alert alert-warning">
+                            <h5 class="alert-heading">
+                                <i class="fas fa-exclamation-triangle me-2"></i>Complaint Not Found
+                            </h5>
+                            <p class="mb-0">
+                                No complaint found with reference number <strong>{{ reference_number }}</strong>. 
+                                Please check the reference number and try again.
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.complaint-details {
+    background: var(--bg-secondary);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+}
+
+.detail-item {
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.detail-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.detail-item strong {
+    display: inline-block;
+    min-width: 120px;
+    margin-right: 0.5rem;
+}
+
+.responses-container {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.response-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.response-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.response-content {
+    color: var(--text-secondary);
+}
+
+/* Ensure text visibility in both themes */
+.text-primary {
+    color: var(--primary-color) !important;
+}
+
+.text-secondary {
+    color: var(--text-secondary) !important;
+}
+
+.text-muted {
+    color: var(--text-muted) !important;
+}
+
+.alert-heading {
+    color: var(--text-primary);
+}
+</style>
+{% endblock %}

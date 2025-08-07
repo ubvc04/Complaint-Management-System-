@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Update Ticket - {{ ticket.complaint.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-edit"></i> Update Ticket Assignment
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h5>Complaint Details</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Reference:</strong> {{ ticket.complaint.reference_number }}</p>
+                                <p><strong>Title:</strong> {{ ticket.complaint.title }}</p>
+                                <p><strong>Category:</strong> {{ ticket.complaint.get_category_display }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Priority:</strong> {{ ticket.complaint.get_priority_display }}</p>
+                                <p><strong>Status:</strong> {{ ticket.complaint.get_status_display }}</p>
+                                <p><strong>Created:</strong> {{ ticket.complaint.created_at|date:"M d, Y H:i" }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.assigned_agent.id_for_label }}" class="form-label">
+                                <strong>Assign to Agent:</strong>
+                            </label>
+                            {{ form.assigned_agent }}
+                            {% if form.assigned_agent.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.assigned_agent.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'tickets:admin_complaint_detail' complaint_id=ticket.complaint.id %}" 
+                               class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Complaint
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Update Ticket
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add any JavaScript for form validation or enhancement
+    document.addEventListener('DOMContentLoaded', function() {
+        // Auto-submit form when assignment changes (optional)
+        const assignedAgentSelect = document.getElementById('{{ form.assigned_agent.id_for_label }}');
+        if (assignedAgentSelect) {
+            assignedAgentSelect.addEventListener('change', function() {
+                // You can add auto-save functionality here if needed
+                console.log('Agent assignment changed to:', this.value);
+            });
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,523 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - Complaint Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0">
+                        <i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard
+                    </h1>
+                    <p class="text-muted mb-0">Manage complaints and monitor system performance</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'dashboard:admin_notifications' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-bell me-2"></i>Notifications
+                        {% if new_complaints > 0 %}
+                        <span class="badge bg-danger ms-1">{{ new_complaints }}</span>
+                        {% endif %}
+                    </a>
+                    <a href="{% url 'dashboard:admin_analytics' %}" class="btn btn-outline-info">
+                        <i class="fas fa-chart-bar me-2"></i>Analytics
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <a href="{% url 'dashboard:drill_down_users' %}" class="text-decoration-none">
+                <div class="stat-card clickable">
+                    <div class="stat-icon bg-primary">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="text-primary">{{ total_users }}</h3>
+                        <p class="text-secondary">Total Users</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <a href="{% url 'dashboard:drill_down_new_complaints' %}" class="text-decoration-none">
+                <div class="stat-card clickable">
+                    <div class="stat-icon bg-warning">
+                        <i class="fas fa-ticket-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="text-warning">{{ new_complaints }}</h3>
+                        <p class="text-secondary">New Complaints</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <a href="{% url 'dashboard:drill_down_pending_complaints' %}" class="text-decoration-none">
+                <div class="stat-card clickable">
+                    <div class="stat-icon bg-info">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="text-info">{{ pending_complaints_count }}</h3>
+                        <p class="text-secondary">Pending</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <a href="{% url 'dashboard:drill_down_resolved_complaints' %}" class="text-decoration-none">
+                <div class="stat-card clickable">
+                    <div class="stat-icon bg-success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="text-success">{{ resolved_complaints }}</h3>
+                        <p class="text-secondary">Resolved</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'tickets:admin_complaint_list' %}" class="btn btn-primary w-100">
+                                <i class="fas fa-list me-2"></i>View All Complaints
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'dashboard:admin_analytics' %}" class="btn btn-info w-100">
+                                <i class="fas fa-chart-line me-2"></i>Analytics
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'dashboard:admin_notifications' %}" class="btn btn-warning w-100">
+                                <i class="fas fa-bell me-2"></i>Notifications
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'dashboard:admin_tickets' %}" class="btn btn-success w-100">
+                                <i class="fas fa-ticket-alt me-2"></i>Manage Tickets
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+         <!-- Recent Complaints and Statistics -->
+     <div class="row">
+         <!-- Recent Complaints -->
+         <div class="col-lg-8 mb-4">
+             <div class="card">
+                 <div class="card-header d-flex justify-content-between align-items-center">
+                     <h5 class="mb-0">
+                         <i class="fas fa-clock me-2"></i>Recent Complaints
+                     </h5>
+                     <a href="{% url 'tickets:admin_complaint_list' %}" class="btn btn-sm btn-outline-primary">
+                         View All
+                     </a>
+                 </div>
+                 <div class="card-body">
+                     {% if recent_complaints %}
+                     <div class="table-responsive">
+                         <table class="table table-hover">
+                             <thead>
+                                 <tr>
+                                     <th>Reference</th>
+                                     <th>User</th>
+                                     <th>Title</th>
+                                     <th>Priority</th>
+                                     <th>Status</th>
+                                     <th>Created</th>
+                                     <th>Action</th>
+                                 </tr>
+                             </thead>
+                             <tbody>
+                                 {% for complaint in recent_complaints %}
+                                 <tr>
+                                     <td>
+                                         <strong class="text-primary">{{ complaint.reference_number }}</strong>
+                                     </td>
+                                     <td>{{ complaint.user.get_display_name }}</td>
+                                     <td>
+                                         <div class="text-truncate" style="max-width: 150px;" title="{{ complaint.title }}">
+                                             {{ complaint.title }}
+                                         </div>
+                                     </td>
+                                     <td>
+                                         <span class="badge badge-{{ complaint.priority }}">
+                                             {{ complaint.get_priority_display }}
+                                         </span>
+                                     </td>
+                                     <td>
+                                         <span class="badge badge-{{ complaint.status }}">
+                                             {{ complaint.get_status_display }}
+                                         </span>
+                                     </td>
+                                     <td>
+                                         <small>{{ complaint.created_at|date:"M j, Y" }}</small>
+                                     </td>
+                                     <td>
+                                         <a href="{% url 'tickets:admin_complaint_detail' complaint.id %}" 
+                                            class="btn btn-sm btn-outline-primary">
+                                             <i class="fas fa-eye"></i>
+                                         </a>
+                                     </td>
+                                 </tr>
+                                 {% endfor %}
+                             </tbody>
+                         </table>
+                     </div>
+                     {% else %}
+                     <div class="text-center py-4">
+                         <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                         <h5 class="text-muted">No complaints yet</h5>
+                         <p class="text-muted">When users submit complaints, they will appear here.</p>
+                     </div>
+                     {% endif %}
+                 </div>
+             </div>
+         </div>
+
+         <!-- Statistics Sidebar -->
+         <div class="col-lg-4 mb-4">
+             <!-- Priority Distribution -->
+             <div class="card mb-4">
+                 <div class="card-header">
+                     <h6 class="mb-0">
+                         <i class="fas fa-chart-pie me-2"></i>Complaints by Priority
+                     </h6>
+                 </div>
+                 <div class="card-body">
+                     {% for stat in priority_stats %}
+                     <div class="d-flex justify-content-between align-items-center mb-2">
+                         <span class="badge badge-{{ stat.priority }}">{{ stat.priority|title }}</span>
+                         <strong>{{ stat.count }}</strong>
+                     </div>
+                     {% endfor %}
+                 </div>
+             </div>
+
+             <!-- Category Distribution -->
+             <div class="card">
+                 <div class="card-header">
+                     <h6 class="mb-0">
+                         <i class="fas fa-tags me-2"></i>Complaints by Category
+                     </h6>
+                 </div>
+                 <div class="card-body">
+                     {% for stat in category_stats %}
+                     <div class="d-flex justify-content-between align-items-center mb-2">
+                         <span class="text-capitalize">{{ stat.category }}</span>
+                         <strong>{{ stat.count }}</strong>
+                     </div>
+                     {% endfor %}
+                 </div>
+             </div>
+         </div>
+     </div>
+
+     <!-- Complaints by Category and Priority -->
+     <div class="row">
+         <!-- Complaints by Category -->
+         <div class="col-lg-6 mb-4">
+             <div class="card">
+                 <div class="card-header d-flex justify-content-between align-items-center">
+                     <h5 class="mb-0">
+                         <i class="fas fa-tags me-2"></i>Complaints by Category
+                     </h5>
+                     <a href="{% url 'tickets:admin_complaint_list' %}" class="btn btn-sm btn-outline-primary">
+                         View All
+                     </a>
+                 </div>
+                 <div class="card-body">
+                     {% if complaints_by_category %}
+                     <div class="table-responsive">
+                         <table class="table table-hover">
+                             <thead>
+                                 <tr>
+                                     <th>Reference</th>
+                                     <th>User</th>
+                                     <th>Title</th>
+                                     <th>Category</th>
+                                     <th>Priority</th>
+                                     <th>Status</th>
+                                     <th>Action</th>
+                                 </tr>
+                             </thead>
+                             <tbody>
+                                 {% for complaint in complaints_by_category %}
+                                 <tr>
+                                     <td>
+                                         <strong class="text-primary">{{ complaint.reference_number }}</strong>
+                                     </td>
+                                     <td>{{ complaint.user.get_display_name }}</td>
+                                     <td>
+                                         <div class="text-truncate" style="max-width: 120px;" title="{{ complaint.title }}">
+                                             {{ complaint.title }}
+                                         </div>
+                                     </td>
+                                     <td>
+                                         <span class="badge badge-{{ complaint.category }}">
+                                             {{ complaint.get_category_display }}
+                                         </span>
+                                     </td>
+                                     <td>
+                                         <span class="badge badge-{{ complaint.priority }}">
+                                             {{ complaint.get_priority_display }}
+                                         </span>
+                                     </td>
+                                     <td>
+                                         <span class="badge badge-{{ complaint.status }}">
+                                             {{ complaint.get_status_display }}
+                                         </span>
+                                     </td>
+                                     <td>
+                                         <a href="{% url 'tickets:admin_complaint_detail' complaint.id %}" 
+                                            class="btn btn-sm btn-outline-primary">
+                                             <i class="fas fa-eye"></i>
+                                         </a>
+                                     </td>
+                                 </tr>
+                                 {% endfor %}
+                             </tbody>
+                         </table>
+                     </div>
+                     {% else %}
+                     <div class="text-center py-4">
+                         <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                         <h5 class="text-muted">No complaints yet</h5>
+                         <p class="text-muted">When users submit complaints, they will appear here.</p>
+                     </div>
+                     {% endif %}
+                 </div>
+             </div>
+         </div>
+
+         <!-- Complaints by Priority -->
+         <div class="col-lg-6 mb-4">
+             <div class="card">
+                 <div class="card-header d-flex justify-content-between align-items-center">
+                     <h5 class="mb-0">
+                         <i class="fas fa-exclamation-triangle me-2"></i>Complaints by Priority
+                     </h5>
+                     <a href="{% url 'tickets:admin_complaint_list' %}" class="btn btn-sm btn-outline-primary">
+                         View All
+                     </a>
+                 </div>
+                 <div class="card-body">
+                     {% if complaints_by_priority %}
+                     <div class="table-responsive">
+                         <table class="table table-hover">
+                             <thead>
+                                 <tr>
+                                     <th>Reference</th>
+                                     <th>User</th>
+                                     <th>Title</th>
+                                     <th>Category</th>
+                                     <th>Priority</th>
+                                     <th>Status</th>
+                                     <th>Action</th>
+                                 </tr>
+                             </thead>
+                             <tbody>
+                                 {% for complaint in complaints_by_priority %}
+                                 <tr>
+                                     <td>
+                                         <strong class="text-primary">{{ complaint.reference_number }}</strong>
+                                     </td>
+                                     <td>{{ complaint.user.get_display_name }}</td>
+                                     <td>
+                                         <div class="text-truncate" style="max-width: 120px;" title="{{ complaint.title }}">
+                                             {{ complaint.title }}
+                                         </div>
+                                     </td>
+                                     <td>
+                                         <span class="badge badge-{{ complaint.category }}">
+                                             {{ complaint.get_category_display }}
+                                         </span>
+                                     </td>
+                                     <td>
+                                         <span class="badge badge-{{ complaint.priority }}">
+                                             {{ complaint.get_priority_display }}
+                                         </span>
+                                     </td>
+                                     <td>
+                                         <span class="badge badge-{{ complaint.status }}">
+                                             {{ complaint.get_status_display }}
+                                         </span>
+                                     </td>
+                                     <td>
+                                         <a href="{% url 'tickets:admin_complaint_detail' complaint.id %}" 
+                                            class="btn btn-sm btn-outline-primary">
+                                             <i class="fas fa-eye"></i>
+                                         </a>
+                                     </td>
+                                 </tr>
+                                 {% endfor %}
+                             </tbody>
+                         </table>
+                     </div>
+                     {% else %}
+                     <div class="text-center py-4">
+                         <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                         <h5 class="text-muted">No complaints yet</h5>
+                         <p class="text-muted">When users submit complaints, they will appear here.</p>
+                     </div>
+                     {% endif %}
+                 </div>
+             </div>
+         </div>
+     </div>
+</div>
+
+<style>
+/* Admin Dashboard Specific Styles */
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.3s ease;
+    height: 140px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    aspect-ratio: 1.2;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 0.75rem;
+    color: white;
+    font-size: 1.25rem;
+}
+
+.stat-content h3 {
+    font-size: 1.75rem;
+    font-weight: bold;
+    margin: 0;
+}
+
+.stat-content p {
+    margin: 0;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+/* Card improvements */
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    border-radius: 12px 12px 0 0 !important;
+}
+
+/* Table improvements */
+.table {
+    margin-bottom: 0;
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.875rem;
+    letter-spacing: 0.5px;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+/* Badge improvements */
+.badge {
+    font-weight: 600;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Button improvements */
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Make cards more square-shaped */
+.card {
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.table-responsive {
+    flex: 1;
+}
+
+/* Ensure consistent card heights */
+.col-lg-6 .card,
+.col-lg-8 .card {
+    height: 100%;
+}
+
+/* Responsive adjustments for square cards */
+@media (max-width: 768px) {
+    .card {
+        min-height: 250px;
+    }
+}
+</style>
+{% endblock %}

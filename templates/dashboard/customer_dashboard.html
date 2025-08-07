@@ -1,0 +1,355 @@
+{% extends 'base.html' %}
+
+{% block title %}My Dashboard - Complaint Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bot-card">
+                <div class="card-body">
+                    <h2 class="text-light mb-0">
+                        <i class="fas fa-user-circle me-2"></i>Welcome, {{ user.get_full_name|default:user.username }}!
+                    </h2>
+                    <p class="text-light mb-0">Track your complaints and stay updated on their progress</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="text-primary">{{ total_complaints }}</h4>
+                            <p class="text-secondary mb-0">Total Complaints</p>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-ticket-alt"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="text-success">{{ resolved_complaints }}</h4>
+                            <p class="text-secondary mb-0">Resolved</p>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="text-warning">{{ pending_complaints }}</h4>
+                            <p class="text-secondary mb-0">Pending</p>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="text-info">
+                                {% if avg_resolution_time %}
+                                    {{ avg_resolution_time.days }}d {{ avg_resolution_time.seconds|floatformat:0 }}s
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </h4>
+                            <p class="text-secondary mb-0">Avg Resolution Time</p>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-stopwatch"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bot-card">
+                <div class="card-header">
+                    <h5 class="text-light mb-0">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'tickets:complaint_create' %}" class="btn btn-bot w-100">
+                                <i class="fas fa-plus me-2"></i>New Complaint
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'tickets:complaint_list' %}" class="btn btn-outline-bot w-100">
+                                <i class="fas fa-list me-2"></i>View All Complaints
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'chatbot:chatbot' %}" class="btn btn-outline-bot w-100">
+                                <i class="fas fa-robot me-2"></i>Chat with Bot
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'tickets:complaint_status' %}" class="btn btn-outline-bot w-100">
+                                <i class="fas fa-search me-2"></i>Check Status
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Complaints -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card bot-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="text-light mb-0">
+                        <i class="fas fa-history me-2"></i>Recent Complaints
+                    </h5>
+                    <a href="{% url 'tickets:complaint_list' %}" class="btn btn-sm btn-outline-bot">
+                        View All
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if recent_complaints %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th class="text-light">Reference</th>
+                                    <th class="text-light">Title</th>
+                                    <th class="text-light">Category</th>
+                                    <th class="text-light">Priority</th>
+                                    <th class="text-light">Status</th>
+                                    <th class="text-light">SLA Status</th>
+                                    <th class="text-light">Created</th>
+                                    <th class="text-light">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for complaint in recent_complaints %}
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ complaint.reference_number }}</span>
+                                    </td>
+                                    <td class="text-light">{{ complaint.title|truncatechars:30 }}</td>
+                                    <td>
+                                        <span class="badge bg-info">{{ complaint.get_category_display }}</span>
+                                    </td>
+                                    <td>
+                                        {% if complaint.priority == 'urgent' %}
+                                            <span class="badge bg-danger">{{ complaint.get_priority_display }}</span>
+                                        {% elif complaint.priority == 'high' %}
+                                            <span class="badge bg-warning">{{ complaint.get_priority_display }}</span>
+                                        {% elif complaint.priority == 'medium' %}
+                                            <span class="badge bg-primary">{{ complaint.get_priority_display }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ complaint.get_priority_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if complaint.status == 'resolved' %}
+                                            <span class="badge bg-success">{{ complaint.get_status_display }}</span>
+                                        {% elif complaint.status == 'escalated' %}
+                                            <span class="badge bg-danger">{{ complaint.get_status_display }}</span>
+                                        {% elif complaint.status == 'in_progress' %}
+                                            <span class="badge bg-warning">{{ complaint.get_status_display }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ complaint.get_status_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if complaint.ticket %}
+                                            {% with complaint.ticket.get_sla_status as sla_status %}
+                                                {% if sla_status == 'resolved' %}
+                                                    <span class="badge bg-success">Resolved</span>
+                                                {% elif sla_status == 'breached' %}
+                                                    <span class="badge bg-danger">SLA Breached</span>
+                                                {% elif sla_status == 'critical' %}
+                                                    <span class="badge bg-danger">Critical</span>
+                                                {% elif sla_status == 'warning' %}
+                                                    <span class="badge bg-warning">Warning</span>
+                                                {% else %}
+                                                    <span class="badge bg-success">On Track</span>
+                                                {% endif %}
+                                            {% endwith %}
+                                        {% else %}
+                                            <span class="badge bg-secondary">No Ticket</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-light">{{ complaint.created_at|date:"M j, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'tickets:complaint_detail' complaint.id %}" class="btn btn-sm btn-outline-bot">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <h5 class="text-light">No complaints yet</h5>
+                        <p class="text-secondary">Start by creating your first complaint!</p>
+                        <a href="{% url 'tickets:complaint_create' %}" class="btn btn-bot">
+                            <i class="fas fa-plus me-2"></i>Create First Complaint
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLA Information -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card bot-card">
+                <div class="card-header">
+                    <h5 class="text-light mb-0">
+                        <i class="fas fa-clock me-2"></i>SLA Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <div class="text-center">
+                                <div class="sla-badge sla-urgent">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <h6 class="text-light mt-2">Urgent</h6>
+                                <p class="text-secondary">4 hours</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="text-center">
+                                <div class="sla-badge sla-high">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                </div>
+                                <h6 class="text-light mt-2">High</h6>
+                                <p class="text-secondary">8 hours</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="text-center">
+                                <div class="sla-badge sla-medium">
+                                    <i class="fas fa-info-circle"></i>
+                                </div>
+                                <h6 class="text-light mt-2">Medium</h6>
+                                <p class="text-secondary">24 hours</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="text-center">
+                                <div class="sla-badge sla-low">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <h6 class="text-light mt-2">Low</h6>
+                                <p class="text-secondary">48 hours</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    transition: transform 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    background: var(--bot-gradient);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+}
+
+.sla-badge {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    margin: 0 auto;
+}
+
+.sla-urgent {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.sla-high {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.sla-medium {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+}
+
+.sla-low {
+    background: linear-gradient(135deg, #6b7280, #4b5563);
+}
+
+.table th {
+    color: var(--text-primary) !important;
+    border-color: var(--border-color);
+}
+
+.table td {
+    color: var(--text-primary) !important;
+    border-color: var(--border-color);
+}
+
+.table-hover tbody tr:hover {
+    background-color: var(--bg-secondary);
+}
+</style>
+{% endblock %}
